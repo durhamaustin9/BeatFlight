@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="336" height="112" viewBox="0 0 336 112" fill="none" shape-rendering="crispEdges">
+  <defs>
+    <pattern id="tiles" width="48" height="32" patternUnits="userSpaceOnUse">
+      <rect width="48" height="32" fill="#18132C"/>
+      <path d="M0 0H48V4H0V0ZM0 28H48V32H0V28ZM22 4H26V28H22V4Z" fill="#302448"/>
+      <path d="M4 7H19V10H4V7ZM29 20H44V23H29V20Z" fill="#49345E"/>
+    </pattern>
+  </defs>
+  <path d="M0 8L8 2L16 9L25 0L34 8L42 3L48 10L56 2L64 9L73 0L82 8L90 3L96 10L104 2L112 9L121 0L130 8L138 3L144 10L152 2L160 9L169 0L178 8L186 3L192 10L200 2L208 9L217 0L226 8L234 3L240 10L248 2L256 9L265 0L274 8L282 3L288 10L296 2L304 9L313 0L322 8L330 3L336 10V22H0V8Z" fill="#E6A6FF"/>
+  <path d="M0 15H336V24H0V15Z" fill="#704EA1"/>
+  <path d="M0 20H336V112H0V20Z" fill="url(#tiles)"/>
+  <path d="M0 20H336V25H0V20Z" fill="#F5C878"/>
+</svg>

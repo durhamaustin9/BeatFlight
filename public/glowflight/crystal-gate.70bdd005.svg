@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="52" height="320" viewBox="0 0 52 320" fill="none" shape-rendering="crispEdges">
+  <defs>
+    <linearGradient id="shaft" x1="10" y1="0" x2="42" y2="0" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#24183F"/>
+      <stop offset="0.5" stop-color="#49386F"/>
+      <stop offset="1" stop-color="#17132E"/>
+    </linearGradient>
+    <linearGradient id="crystal" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#FFE69A"/>
+      <stop offset="0.42" stop-color="#E08BFF"/>
+      <stop offset="1" stop-color="#6F52D9"/>
+    </linearGradient>
+  </defs>
+  <path d="M10 24H42V320H10V24Z" fill="url(#shaft)"/>
+  <path d="M14 30H20V320H14V30ZM32 30H38V320H32V30Z" fill="#352657"/>
+  <path d="M23 34H28V320H23V34Z" fill="#68508F"/>
+  <path d="M0 17L8 6L14 17L20 0L27 15L35 3L41 17L47 9L52 20V29H0V17Z" fill="#211636"/>
+  <path d="M4 17L8 9L12 20L19 4L24 22L34 7L38 21L46 12L49 22H4V17Z" fill="url(#crystal)"/>
+  <path d="M0 27H52V34H0V27Z" fill="#171128"/>
+  <path d="M5 28H47V31H5V28Z" fill="#7B5BA1"/>
+  <path d="M8 70L18 62V74L28 82L39 72V91L31 98V113L21 104V91L8 83V70Z" fill="#17132E"/>
+  <path d="M18 142L29 132L43 144V158L34 165L21 156L18 142Z" fill="#5D4384"/>
+  <path d="M10 198L22 188L29 196L39 187V207L30 216L19 209L10 218V198Z" fill="#1C1531"/>
+  <path d="M19 255L27 247L38 256V272L29 281L19 272V255Z" fill="#60468A"/>
+  <path d="M6 111L12 106V124L6 130V111ZM40 174L46 168V190L40 196V174ZM5 244L11 238V260L5 266V244Z" fill="#D6A2FF"/>
+  <path d="M20 13L20 4L24 22H20V13ZM34 16L34 7L38 21H34V16ZM8 16V9L12 20H8V16Z" fill="#FFF3BB"/>
+</svg>
