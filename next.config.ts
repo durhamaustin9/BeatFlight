@@ -31,27 +31,10 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
-  poweredByHeader: false,
+  output: "export",
+  trailingSlash: true,
   experimental: {
-    // Avoid child-process IPC ports for PostCSS in restricted build runners.
     turbopackPluginRuntimeStrategy: "workerThreads",
-  },
-  async headers() {
-    return [
-      {
-        source: "/:path*",
-        headers: securityHeaders,
-      },
-      {
-        source: "/glowflight/:asset*",
-        headers: [
-          {
-            key: "Cache-Control",
-            value: "public, max-age=31536000, immutable",
-          },
-        ],
-      },
-    ];
   },
 };
 
