@@ -3,7 +3,7 @@
 The `Deploy release` GitHub Actions workflow builds Glowflight as a static
 export and synchronizes the generated `out/` directory to
 `/srv/glowflight` on Atlas. It runs whenever a GitHub release is published and
-can also be started manually from the Actions tab.
+has no push or manual deployment trigger.
 
 Glowflight remains a static Nginx site. The deployment does not start a Node.js
 process and does not use port 3000.
@@ -105,7 +105,7 @@ rmdir "$DEPLOY_TEST_DIR"
 ## 4. Configure the GitHub production environment
 
 With GitHub CLI authenticated on the Mac, create a `production` environment
-that accepts deployments only from `main` and `v*` tags:
+that accepts deployments only from `v*` tags:
 
 ```bash
 REPOSITORY="durhamaustin9/Glowflight"
@@ -114,9 +114,6 @@ gh api --method PUT "repos/$REPOSITORY/environments/production" \
   -F wait_timer=0 \
   -F 'deployment_branch_policy[protected_branches]=false' \
   -F 'deployment_branch_policy[custom_branch_policies]=true'
-gh api --method POST \
-  "repos/$REPOSITORY/environments/production/deployment-branch-policies" \
-  -f name='main' -f type='branch'
 gh api --method POST \
   "repos/$REPOSITORY/environments/production/deployment-branch-policies" \
   -f name='v*' -f type='tag'
@@ -161,9 +158,6 @@ GitHub waits for approval before connecting to Atlas.
 Create a version tag from the commit you want to deploy, then publish a GitHub
 release for that tag. The workflow checks out that exact tag, runs all quality
 checks, builds the static export, deploys it, and verifies the public HTTPS URL.
-
-For the first deployment, use **Actions → Deploy release → Run workflow** if
-you want to test the connection before publishing a release.
 
 ## Updating the site later
 
