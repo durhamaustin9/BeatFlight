@@ -43,8 +43,8 @@ third-party recordings are bundled. See `ASSET_PROVENANCE.md` for details.
 The repository includes security headers, immutable caching for content-hashed
 game assets, Dependabot configuration, contributor guidance, a vulnerability
 reporting policy, and custom error pages. Review `RELEASE_CHECKLIST.md` before
-publishing. A license is deliberately not selected here because that is an
-owner decision.
+publishing. Release deployments to Atlas are documented in `DEPLOYMENT.md`. A
+license is deliberately not selected here because that is an owner decision.
 
 ## Playing
 

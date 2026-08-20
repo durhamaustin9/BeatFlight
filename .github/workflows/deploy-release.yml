@@ -1,0 +1,92 @@
+name: Deploy release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: glowflight-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build and deploy to Atlas
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: production
+      url: https://glowflight.austindurham.info
+
+    env:
+      DEPLOY_HOST: ${{ vars.ATLAS_HOST }}
+      DEPLOY_USER: ${{ vars.ATLAS_USER }}
+      # rrsync changes into /srv/glowflight before invoking rsync, so the
+      # client must use a path relative to that restricted root.
+      DEPLOY_PATH: .
+
+    steps:
+      - name: Check out released revision
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.release.tag_name || github.ref }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Verify and build static export
+        run: npm run check
+
+      - name: Validate deployment configuration
+        env:
+          ATLAS_SSH_PRIVATE_KEY: ${{ secrets.ATLAS_SSH_PRIVATE_KEY }}
+          ATLAS_SSH_KNOWN_HOSTS: ${{ secrets.ATLAS_SSH_KNOWN_HOSTS }}
+        run: |
+          test -n "$DEPLOY_HOST"
+          test -n "$DEPLOY_USER"
+          test -n "$ATLAS_SSH_PRIVATE_KEY"
+          test -n "$ATLAS_SSH_KNOWN_HOSTS"
+          test -f out/index.html
+
+      - name: Configure SSH
+        env:
+          ATLAS_SSH_PRIVATE_KEY: ${{ secrets.ATLAS_SSH_PRIVATE_KEY }}
+          ATLAS_SSH_KNOWN_HOSTS: ${{ secrets.ATLAS_SSH_KNOWN_HOSTS }}
+        run: |
+          install -d -m 0700 ~/.ssh
+          printf '%s\n' "$ATLAS_SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+          printf '%s\n' "$ATLAS_SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 0600 ~/.ssh/id_ed25519 ~/.ssh/known_hosts
+
+      - name: Deploy static site
+        run: |
+          rsync \
+            --archive \
+            --compress \
+            --delete-after \
+            --delay-updates \
+            --human-readable \
+            --itemize-changes \
+            -e "ssh -o BatchMode=yes -o IdentitiesOnly=yes" \
+            out/ "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/"
+
+      - name: Verify production
+        run: |
+          curl \
+            --fail \
+            --location \
+            --retry 5 \
+            --retry-all-errors \
+            --retry-delay 2 \
+            --silent \
+            --show-error \
+            https://glowflight.austindurham.info/ > /dev/null
