@@ -1,14 +1,15 @@
-name: Deploy release
+name: Deploy production
 
 on:
-  release:
-    types: [published]
+  push:
+    branches:
+      - main
 
 permissions:
   contents: read
 
 concurrency:
-  group: glowflight-production
+  group: beat-flight-production
   cancel-in-progress: false
 
 jobs:
@@ -18,20 +19,18 @@ jobs:
     timeout-minutes: 15
     environment:
       name: production
-      url: https://glowflight.austindurham.info
+      url: https://beatflight.austindurham.info
 
     env:
       DEPLOY_HOST: ${{ vars.ATLAS_HOST }}
       DEPLOY_USER: ${{ vars.ATLAS_USER }}
-      # rrsync changes into /srv/glowflight before invoking rsync, so the
+      # rrsync changes into /srv/beat-flight before invoking rsync, so the
       # client must use a path relative to that restricted root.
       DEPLOY_PATH: .
 
     steps:
-      - name: Check out released revision
+      - name: Check out production revision
         uses: actions/checkout@v6
-        with:
-          ref: ${{ github.event.release.tag_name }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v7
@@ -88,4 +87,4 @@ jobs:
             --retry-delay 2 \
             --silent \
             --show-error \
-            https://glowflight.austindurham.info/ > /dev/null
+            https://beatflight.austindurham.info/ > /dev/null

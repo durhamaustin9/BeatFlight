@@ -1,8 +1,8 @@
-# Contributing to Glowflight
+# Contributing to Beat Flight
 
 ## Local setup
 
-Glowflight uses Node.js 24 and npm 11. From the repository root:
+Beat Flight uses Node.js 24 and npm 11. From the repository root:
 
 ```bash
 npm ci

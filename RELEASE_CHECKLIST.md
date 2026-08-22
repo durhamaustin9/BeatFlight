@@ -5,7 +5,7 @@ owner-specific items below before announcing or deploying it.
 
 - [ ] Choose and add a `LICENSE`, or explicitly keep the repository
   all-rights-reserved.
-- [ ] Confirm the Glowflight name and visual identity are clear for the regions
+- [ ] Confirm the Beat Flight name and visual identity are clear for the regions
   and uses you plan to launch in. `ASSET_PROVENANCE.md` records the art origin
   but is not legal clearance.
 - [ ] Initialize Git if needed, create the intended public branch, and review

@@ -1,4 +1,4 @@
-const ASSET_ROOT = "/glowflight";
+const ASSET_ROOT = "/beat-flight";
 
 export const GAME_ASSETS = {
   backgrounds: {
