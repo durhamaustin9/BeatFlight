@@ -1,9 +1,15 @@
-name: Deploy production
+name: Deploy release
 
 on:
-  push:
-    branches:
-      - main
+  release:
+    types:
+      - published
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Published release tag to deploy (for recovery only)
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -14,7 +20,7 @@ concurrency:
 
 jobs:
   deploy:
-    name: Build and deploy to Atlas
+    name: Build and deploy release to Atlas
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment:
@@ -24,13 +30,30 @@ jobs:
     env:
       DEPLOY_HOST: ${{ vars.ATLAS_HOST }}
       DEPLOY_USER: ${{ vars.ATLAS_USER }}
+      DEPLOY_REF: ${{ github.event.release.tag_name || inputs.release_tag }}
       # rrsync changes into /srv/beat-flight before invoking rsync, so the
       # client must use a path relative to that restricted root.
       DEPLOY_PATH: .
 
     steps:
-      - name: Check out production revision
+      - name: Validate release selection
+        run: |
+          test -n "$DEPLOY_REF"
+          case "$DEPLOY_REF" in
+            v*) ;;
+            *) echo "Release tag must start with v" >&2; exit 1 ;;
+          esac
+
+      - name: Check out release revision
         uses: actions/checkout@v6
+        with:
+          ref: ${{ env.DEPLOY_REF }}
+
+      - name: Confirm release is published
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh release view "$DEPLOY_REF" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" = "false"
 
       - name: Set up Node.js
         uses: actions/setup-node@v7
