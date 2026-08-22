@@ -6,11 +6,38 @@ identity was created specifically for Beat Flight on August 17, 2026.
 ## Built-in image generation
 
 The following files were generated with Codex's built-in image-generation tool
-and copied into `public/beat-flight/`:
+and copied into the project:
 
 - `dawn-sky.adf0c1f0.png`
 - `night-sky.76e9c4e7.png`
 - `lumi-flight-sheet.705d2ed0.png`
+- `public/beat-flight-social-card.png`
+
+### Social preview card prompt
+
+> Use case: ads-marketing
+>
+> Asset type: 1200 × 630 social link preview card for a web-based rhythm game
+>
+> Primary request: create a stylish, immediately relevant Beat Flight social
+> preview image showing a small luminous geometric spacecraft flying through a
+> neon rhythm course, threading glowing gates aligned with musical beat markers
+> and a subtle waveform highway
+>
+> Scene/backdrop: deep indigo and midnight-purple space with a radiant retro
+> sunset, faint grid horizon, restrained aurora, and crisp rhythmic light trails
+>
+> Style/medium: premium polished game key art with pixel-art-inspired details
+> and modern crisp digital illustration
+>
+> Composition/framing: wide 1200:630 landscape social card; game action weighted
+> to the right half; large clean title area on the left; generous safe margins
+> for social cropping
+>
+> Text (verbatim): “BEAT FLIGHT”
+>
+> Constraints: original artwork only; exact title once; no extra words, logos,
+> trademarks, watermarks, illegible microtext, or mockup frame
 
 ### Dawn background prompt
 

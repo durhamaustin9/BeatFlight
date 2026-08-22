@@ -1,5 +1,10 @@
 # Beat Flight
 
+![Beat Flight — fly the music](public/beat-flight-social-card.png)
+
+[Play Beat Flight](https://beatflight.austindurham.info) ·
+[GitHub repository](https://github.com/durhamaustin9/BeatFlight)
+
 Beat Flight is a web-based rhythm game that builds on the one-button flight
 concepts popularized by games like Flappy Bird, then gives players a new way to
 experience their own music. Built with Next.js, TypeScript, HTML Canvas, and the

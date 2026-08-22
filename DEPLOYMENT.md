@@ -1,9 +1,10 @@
-# Deploying releases to Atlas
+# Deploying Beat Flight to Atlas
 
-The `Deploy release` GitHub Actions workflow builds Beat Flight as a static
+The `Deploy production` GitHub Actions workflow builds Beat Flight as a static
 export and synchronizes the generated `out/` directory to
-`/srv/beat-flight` on Atlas. It runs whenever a GitHub release is published and
-has no push or manual deployment trigger.
+`/srv/beat-flight` on Atlas. It runs whenever a commit reaches `main`, so the
+owner can merge the reviewed production commit and watch that exact revision
+deploy.
 
 Beat Flight remains a static Nginx site. The deployment does not start a Node.js
 process and does not use port 3000.
@@ -105,7 +106,7 @@ rmdir "$DEPLOY_TEST_DIR"
 ## 4. Configure the GitHub production environment
 
 With GitHub CLI authenticated on the Mac, create a `production` environment
-that accepts deployments only from `v*` tags:
+that accepts deployments only from the `main` branch:
 
 ```bash
 REPOSITORY="durhamaustin9/BeatFlight"
@@ -116,7 +117,7 @@ gh api --method PUT "repos/$REPOSITORY/environments/production" \
   -F 'deployment_branch_policy[custom_branch_policies]=true'
 gh api --method POST \
   "repos/$REPOSITORY/environments/production/deployment-branch-policies" \
-  -f name='v*' -f type='tag'
+  -f name='main' -f type='branch'
 ```
 
 Add the environment variables:
@@ -150,17 +151,17 @@ gh api \
 ```
 
 You can optionally require an approval reviewer on the `production`
-environment. In that case, publishing a release creates the deployment, and
+environment. In that case, merging into `main` creates the deployment, and
 GitHub waits for approval before connecting to Atlas.
 
-## 5. Publish a release
+## 5. Deploy production
 
-Create a version tag from the commit you want to deploy, then publish a GitHub
-release for that tag. The workflow checks out that exact tag, runs all quality
-checks, builds the static export, deploys it, and verifies the public HTTPS URL.
+Merge the reviewed production commit into `main`. The workflow checks out that
+exact revision, runs all quality checks, builds the static export, deploys it,
+and verifies the public HTTPS URL.
 
 ## Updating the site later
 
-Every published release follows the same path. Atlas does not need to pull the
+Every update to `main` follows the same path. Atlas does not need to pull the
 repository or run `npm ci`; GitHub sends only the built static files. Nginx does
 not need to be reloaded when the site contents change.
