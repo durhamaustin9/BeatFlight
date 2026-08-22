@@ -9,8 +9,9 @@ import "./globals.css";
 import { theme } from "@/theme";
 
 export const metadata: Metadata = {
-  title: "Glowflight",
-  description: "Guide a tiny mechanical moth through a glowing crystal sky.",
+  title: "Beat Flight",
+  description:
+    "A web-based rhythm game that transforms one-button flight into a music-driven challenge.",
 };
 
 export default function RootLayout({

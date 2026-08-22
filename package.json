@@ -1,5 +1,5 @@
 {
-  "name": "glowflight",
+  "name": "beat-flight",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -9,9 +9,8 @@
   },
   "packageManager": "npm@11.17.0",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
     "check": "npm run lint && npm run typecheck && npm run test && npm run build",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",

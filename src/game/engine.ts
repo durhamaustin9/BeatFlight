@@ -32,6 +32,13 @@ export interface PipePairState {
   readonly scored: boolean;
 }
 
+export interface GameTuning {
+  readonly pipeSpeed: number;
+  readonly pipeSpacing: number;
+  readonly pipeGap: number;
+  readonly maxCenterShift: number;
+}
+
 export interface GameState {
   readonly phase: GamePhase;
   readonly bird: BirdState;
@@ -39,6 +46,7 @@ export interface GameState {
   readonly score: number;
   readonly elapsedMs: number;
   readonly collision: CollisionReason | null;
+  readonly tuning: GameTuning;
 }
 
 export type GameEvent =
@@ -95,6 +103,15 @@ export const PIPE_GAP_TOP_MAX = 221;
 export const PIPE_SPEED = 120;
 export const PIPE_SPACING = 144;
 export const FIRST_PIPE_X = VIEWPORT_WIDTH + 200;
+export const MIN_PIPE_SPEED = 96;
+export const MAX_PIPE_SPEED = 158;
+export const MIN_PIPE_GAP = 92;
+export const MAX_PIPE_GAP = 116;
+export const MIN_PIPE_SPACING = 132;
+export const MAX_PIPE_SPACING = 172;
+/** Minimum unobstructed flight time between the trailing and leading pipe edges. */
+export const MIN_GATE_TRAVEL_SECONDS = 0.66;
+export const MAX_PIPE_CENTER_SHIFT = 42;
 
 export const MAX_FRAME_DELTA_MS = 50;
 export const MAX_PHYSICS_STEP_MS = 1000 / 60;
@@ -109,6 +126,7 @@ interface MutablePipePairState {
   id: number;
   x: number;
   gapTop: number;
+  gapSize: number;
   scored: boolean;
 }
 
@@ -204,11 +222,22 @@ function clampFrameDelta(deltaMs: number): number {
   return Math.min(deltaMs, MAX_FRAME_DELTA_MS);
 }
 
-/** A DOM-free Glowflight simulation whose coordinates are logical pixels. */
-export class GlowflightEngine {
+function clampNumber(value: number, minimum: number, maximum: number): number {
+  if (!Number.isFinite(value)) return minimum;
+  return Math.min(maximum, Math.max(minimum, value));
+}
+
+/** A DOM-free Beat Flight simulation whose coordinates are logical pixels. */
+export class BeatFlightEngine {
   private readonly random: RandomSource;
   private state!: MutableGameState;
   private nextPipeId = 0;
+  private tuning: GameTuning = {
+    pipeSpeed: PIPE_SPEED,
+    pipeSpacing: PIPE_SPACING,
+    pipeGap: PIPE_GAP,
+    maxCenterShift: 38,
+  };
 
   constructor(options: EngineOptions = {}) {
     this.random = options.random ?? Math.random;
@@ -219,8 +248,65 @@ export class GlowflightEngine {
     return this.snapshot();
   }
 
+  getTuning(): GameTuning {
+    return { ...this.tuning };
+  }
+
+  /**
+   * Applies music-directed difficulty within a conservative reachability
+   * envelope. Spacing always provides enough travel time for the requested
+   * speed, and adjacent gate centers cannot jump farther than a player can
+   * reasonably correct between gates.
+   */
+  setTuning(tuning: Partial<GameTuning>): GameTuning {
+    const pipeSpeed = clampNumber(
+      tuning.pipeSpeed ?? this.tuning.pipeSpeed,
+      MIN_PIPE_SPEED,
+      MAX_PIPE_SPEED,
+    );
+    const minimumSpacingForSpeed = Math.max(
+      MIN_PIPE_SPACING,
+      PIPE_WIDTH + pipeSpeed * MIN_GATE_TRAVEL_SECONDS,
+    );
+    const pipeSpacing = clampNumber(
+      tuning.pipeSpacing ?? this.tuning.pipeSpacing,
+      minimumSpacingForSpeed,
+      MAX_PIPE_SPACING,
+    );
+    const pipeGap = clampNumber(
+      tuning.pipeGap ?? this.tuning.pipeGap,
+      MIN_PIPE_GAP,
+      MAX_PIPE_GAP,
+    );
+    const travelSeconds = (pipeSpacing - PIPE_WIDTH) / pipeSpeed;
+    const reachableCenterShift = Math.min(
+      MAX_PIPE_CENTER_SHIFT,
+      26 + travelSeconds * 30,
+    );
+    const maxCenterShift = clampNumber(
+      tuning.maxCenterShift ?? this.tuning.maxCenterShift,
+      20,
+      reachableCenterShift,
+    );
+
+    this.tuning = {
+      pipeSpeed,
+      pipeSpacing,
+      pipeGap,
+      maxCenterShift,
+    };
+    return this.getTuning();
+  }
+
   reset(): GameState {
     this.nextPipeId = 0;
+    this.tuning = {
+      pipeSpeed: PIPE_SPEED,
+      pipeSpacing: PIPE_SPACING,
+      pipeGap: PIPE_GAP,
+      maxCenterShift: 38,
+    };
+    const firstPipe = this.createPipe(FIRST_PIPE_X);
     this.state = {
       phase: "ready",
       bird: {
@@ -229,8 +315,8 @@ export class GlowflightEngine {
         velocityY: 0,
       },
       pipes: [
-        this.createPipe(FIRST_PIPE_X),
-        this.createPipe(FIRST_PIPE_X + PIPE_SPACING),
+        firstPipe,
+        this.createPipe(FIRST_PIPE_X + PIPE_SPACING, firstPipe),
       ],
       score: 0,
       elapsedMs: 0,
@@ -322,7 +408,7 @@ export class GlowflightEngine {
     }
 
     for (const pipe of this.state.pipes) {
-      pipe.x -= PIPE_SPEED * deltaSeconds;
+      pipe.x -= this.tuning.pipeSpeed * deltaSeconds;
     }
 
     this.state.elapsedMs += deltaMs;
@@ -361,7 +447,10 @@ export class GlowflightEngine {
     let lastPipe = this.state.pipes[this.state.pipes.length - 1];
 
     while (lastPipe !== undefined && lastPipe.x <= VIEWPORT_WIDTH) {
-      lastPipe = this.createPipe(lastPipe.x + PIPE_SPACING);
+      lastPipe = this.createPipe(
+        lastPipe.x + this.tuning.pipeSpacing,
+        lastPipe,
+      );
       this.state.pipes.push(lastPipe);
     }
   }
@@ -381,7 +470,7 @@ export class GlowflightEngine {
       const pipeHitboxes = getPipeCollisionRects({
         x: pipe.x,
         gapTop: pipe.gapTop,
-        gapBottom: pipe.gapTop + PIPE_GAP,
+        gapBottom: pipe.gapTop + pipe.gapSize,
       });
 
       if (pipeHitboxes.some((pipeHitbox) => intersects(birdHitbox, pipeHitbox))) {
@@ -414,17 +503,37 @@ export class GlowflightEngine {
     events.push({ type: "collision", reason: collision });
   }
 
-  private createPipe(x: number): MutablePipePairState {
+  private createPipe(
+    x: number,
+    previous?: MutablePipePairState,
+  ): MutablePipePairState {
     const randomValue = this.clampedRandom();
+    const gapSize = this.tuning.pipeGap;
+    const gapTopMaximum = GROUND_Y - 83 - gapSize;
+    const rawCenter =
+      PIPE_GAP_TOP_MIN + gapSize / 2 +
+      randomValue * (gapTopMaximum - PIPE_GAP_TOP_MIN);
+    const previousCenter = previous
+      ? previous.gapTop + previous.gapSize / 2
+      : rawCenter;
+    const center = clampNumber(
+      rawCenter,
+      previousCenter - this.tuning.maxCenterShift,
+      previousCenter + this.tuning.maxCenterShift,
+    );
     const gapTop = Math.round(
-      PIPE_GAP_TOP_MIN +
-        randomValue * (PIPE_GAP_TOP_MAX - PIPE_GAP_TOP_MIN),
+      clampNumber(
+        center - gapSize / 2,
+        PIPE_GAP_TOP_MIN,
+        gapTopMaximum,
+      ),
     );
 
     const pipe = {
       id: this.nextPipeId,
       x,
       gapTop,
+      gapSize,
       scored: false,
     };
 
@@ -450,16 +559,17 @@ export class GlowflightEngine {
         id: pipe.id,
         x: pipe.x,
         gapTop: pipe.gapTop,
-        gapBottom: pipe.gapTop + PIPE_GAP,
+        gapBottom: pipe.gapTop + pipe.gapSize,
         scored: pipe.scored,
       })),
       score: this.state.score,
       elapsedMs: this.state.elapsedMs,
       collision: this.state.collision,
+      tuning: { ...this.tuning },
     };
   }
 }
 
-export function createGameEngine(options: EngineOptions = {}): GlowflightEngine {
-  return new GlowflightEngine(options);
+export function createGameEngine(options: EngineOptions = {}): BeatFlightEngine {
+  return new BeatFlightEngine(options);
 }

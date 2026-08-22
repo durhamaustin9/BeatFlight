@@ -1,12 +1,12 @@
-# Glowflight asset provenance
+# Beat Flight asset provenance
 
 This project does not ship the earlier reference asset pack. Its current visual
-identity was created specifically for Glowflight on August 17, 2026.
+identity was created specifically for Beat Flight on August 17, 2026.
 
 ## Built-in image generation
 
 The following files were generated with Codex's built-in image-generation tool
-and copied into `public/glowflight/`:
+and copied into `public/beat-flight/`:
 
 - `dawn-sky.adf0c1f0.png`
 - `night-sky.76e9c4e7.png`
@@ -19,7 +19,7 @@ and copied into `public/glowflight/`:
 > Asset type: original 9:16 browser arcade game background
 >
 > Primary request: an entirely original serene vertical fantasy sky environment
-> for a game called Glowflight
+> for a game called Beat Flight
 >
 > Scene/backdrop: warm coral-to-apricot dawn sky, distant mauve crystal mesas
 > and soft atmospheric haze, subtle tiny light motes; the lower fifth may be
@@ -45,7 +45,7 @@ and copied into `public/glowflight/`:
 > Asset type: original 9:16 browser arcade game background
 >
 > Primary request: an entirely original serene vertical fantasy night sky
-> environment for a game called Glowflight, designed as the nighttime companion
+> environment for a game called Beat Flight, designed as the nighttime companion
 > to a coral dawn crystal-mesa scene
 >
 > Scene/backdrop: deep indigo-to-plum night sky, distant shadowy crystal mesas,
